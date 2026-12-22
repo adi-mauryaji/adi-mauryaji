@@ -3,10 +3,12 @@
 Run from the repo root:  python3 assets/src/build_svgs.py
 Edit the CONTENT section, re-run, commit the regenerated files in assets/.
 """
+import base64
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-OUT = Path(__file__).resolve().parent.parent
+SRC = Path(__file__).resolve().parent
+OUT = SRC.parent
 
 # ---------------------------------------------------------------- CONTENT
 NAME = "Aditya Maurya"
@@ -22,6 +24,11 @@ TERMINAL = [  # (command, output)
     ('kestrel "kal ki meeting notes ka summary do"',
      "✓ summary ready  ·  ran fully on-device  ·  0 bytes sent to the cloud"),
 ]
+TERMINAL_SM = [  # the same three beats, short enough for a phone
+    ("whoami", "Aditya Maurya  ·  AI engineer"),
+    ("cat focus.txt", "on-device LLMs  ·  RAG  ·  measured ML"),
+    ('kestrel "mere tasks btao"', "✓ answered on-device  ·  0 bytes out"),
+]
 FOOTER = "thanks for stopping by  ✦"
 
 # ---------------------------------------------------------------- THEME
@@ -31,34 +38,22 @@ SANS = "'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif"
 MONO = "'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace"
 
 
-def header():
-    w, h = 1200, 340
-    stars = [(90, 70), (210, 250), (330, 110), (470, 290), (560, 60), (690, 270), (780, 95),
-             (900, 240), (1010, 80), (1110, 200), (150, 170), (1060, 300), (620, 180), (400, 40)]
+def _portrait(name):
+    """The cut-out is embedded, not linked: an SVG shown through <img> on GitHub
+    may not fetch anything external, so a linked file would render as nothing."""
+    raw = base64.b64encode((SRC / name).read_bytes()).decode()
+    return f"data:image/png;base64,{raw}"
+
+
+def _chrome(w, h, seed, px, py, pw, ph, fade):
+    """The lit ground both headers share: gradient, drifting glows, grid, stars."""
+    stars = [((i * 137 + seed * 53) % (w - 60) + 30, (i * 89 + seed * 31) % (h - 60) + 30)
+             for i in range(14)]
     star_svg = "\n    ".join(
-        f'<circle class="s" cx="{x}" cy="{y}" r="{1.2 + (i % 3) * 0.5}" style="animation-delay:{(i * 0.37) % 3:.2f}s"/>'
+        f'<circle class="s" cx="{x}" cy="{y}" r="{1.2 + (i % 3) * 0.5}" '
+        f'style="animation-delay:{(i * 0.37) % 3:.2f}s"/>'
         for i, (x, y) in enumerate(stars))
-    n = len(TAGLINES)
-    cycle = 3 * n
-    tag_svg = "\n    ".join(
-        f'<text class="t" x="600" y="232" style="animation-delay:{i * 3}s">{escape(t)}</text>'
-        for i, t in enumerate(TAGLINES))
-    shown = 100 / n
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(NAME)}: {escape(TAGLINES[0])}">
-  <style>
-    .s {{ fill: #fff; opacity: .15; animation: tw 3s ease-in-out infinite; }}
-    @keyframes tw {{ 50% {{ opacity: .9; }} }}
-    .t {{ font: 500 24px {MONO}; fill: #c9d1d9; text-anchor: middle; opacity: 0;
-          animation: cyc {cycle}s ease-in-out infinite; }}
-    @keyframes cyc {{
-      0% {{ opacity: 0; transform: translateY(10px); }}
-      {shown * .12:.1f}%, {shown * .85:.1f}% {{ opacity: 1; transform: translateY(0); }}
-      {shown:.1f}%, 100% {{ opacity: 0; transform: translateY(-10px); }}
-    }}
-    .dot {{ animation: pulse 2s ease-in-out infinite; }}
-    @keyframes pulse {{ 50% {{ opacity: .25; }} }}
-  </style>
-  <defs>
+    return f'''  <defs>
     <clipPath id="card"><rect width="{w}" height="{h}" rx="22"/></clipPath>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0a0e1a"/><stop offset="1" stop-color="#111729"/>
@@ -73,41 +68,113 @@ def header():
     <radialGradient id="fade"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <mask id="gridMask"><rect width="{w}" height="{h}" fill="url(#fade)"/></mask>
     <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="70"/></filter>
+    <linearGradient id="pfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset="{fade:.2f}" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="pmask"><rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="url(#pfade)"/></mask>
+    <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0e1a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0a0e1a" stop-opacity=".93"/>
+    </linearGradient>
   </defs>
   <g clip-path="url(#card)">
     <rect width="{w}" height="{h}" fill="url(#bg)"/>
     <g filter="url(#blur)">
-      <circle cx="260" cy="90" r="170" fill="{VIOLET}" opacity=".45">
+      <circle cx="{w * 0.21:.0f}" cy="{h * 0.3:.0f}" r="{h * 0.42:.0f}" fill="{VIOLET}" opacity=".45">
         <animateTransform attributeName="transform" type="translate" values="0 0;140 60;0 0" dur="16s" repeatCount="indefinite"/>
       </circle>
-      <circle cx="950" cy="260" r="170" fill="{CYAN}" opacity=".35">
+      <circle cx="{w * 0.77:.0f}" cy="{h * 0.66:.0f}" r="{h * 0.42:.0f}" fill="{CYAN}" opacity=".35">
         <animateTransform attributeName="transform" type="translate" values="0 0;-160 -50;0 0" dur="18s" repeatCount="indefinite"/>
       </circle>
     </g>
     <rect width="{w}" height="{h}" fill="url(#grid)" mask="url(#gridMask)"/>
-    {star_svg}
+    {star_svg}'''
+
+
+def _style(tag_px, cycle, shown, anchor):
+    return f'''  <style>
+    .s {{ fill: #fff; opacity: .15; animation: tw 3s ease-in-out infinite; }}
+    @keyframes tw {{ 50% {{ opacity: .9; }} }}
+    .t {{ font: 500 {tag_px}px {MONO}; fill: #c9d1d9; text-anchor: {anchor}; opacity: 0;
+          animation: cyc {cycle}s ease-in-out infinite; }}
+    @keyframes cyc {{
+      0% {{ opacity: 0; transform: translateY(10px); }}
+      {shown * .12:.1f}%, {shown * .85:.1f}% {{ opacity: 1; transform: translateY(0); }}
+      {shown:.1f}%, 100% {{ opacity: 0; transform: translateY(-10px); }}
+    }}
+    .dot {{ animation: pulse 2s ease-in-out infinite; }}
+    @keyframes pulse {{ 50% {{ opacity: .25; }} }}
+  </style>'''
+
+
+META = "LOCAL-FIRST · PRIVATE BY DEFAULT · MEASURED"
+
+
+def header():
+    w, h = 1200, 420
+    n = len(TAGLINES)
+    cycle, shown = 3 * n, 100 / n
+    ph = 380
+    pw = round(ph * 686 / 600)
+    px, py = 1150 - pw, h - ph
+    tag_svg = "\n    ".join(
+        f'<text class="t" x="56" y="262" style="animation-delay:{i * 3}s">{escape(t)}</text>'
+        for i, t in enumerate(TAGLINES))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(NAME)}: {escape(TAGLINES[0])}. A paper cut-out portrait.">
+{_style(20, cycle, shown, "start")}
+{_chrome(w, h, 1, px, py, pw, ph, 0.94)}
+    <image href="{_portrait('portrait-lg.png')}" x="{px}" y="{py}" width="{pw}" height="{ph}" mask="url(#pmask)"/>
   </g>
   <rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="22" fill="none" stroke="#fff" stroke-opacity=".08"/>
-  <circle class="dot" cx="48" cy="44" r="5" fill="{GREEN}"/>
-  <text x="62" y="49" style="font: 15px {MONO}; fill: {MUTED};">{escape(STATUS)}</text>
-  <text x="600" y="172" text-anchor="middle" fill="url(#shine)" style="font: 800 92px {SANS}; letter-spacing: -2px;">{escape(NAME)}</text>
+  <circle class="dot" cx="62" cy="52" r="5" fill="{GREEN}"/>
+  <text x="78" y="57" style="font: 15px {MONO}; fill: #c9d1d9;">{escape(STATUS)}</text>
+  <text x="56" y="212" fill="url(#shine)" style="font: 800 76px {SANS}; letter-spacing: -2px;">{escape(NAME)}</text>
   <g>
     {tag_svg}
   </g>
-  <text x="600" y="300" text-anchor="middle" style="font: 14px {MONO}; fill: {MUTED}; letter-spacing: 4px;">LOCAL-FIRST · PRIVATE BY DEFAULT · MEASURED</text>
+  <text x="56" y="366" style="font: 13px {MONO}; fill: {MUTED}; letter-spacing: 4px;">{escape(META)}</text>
 </svg>
 '''
 
 
-def terminal():
-    w, cw, fs, step = 1200, 12, 20, 34       # cw = monospace advance at fs (0.6em)
-    x0, y0, prompt = 40, 100, "adi@local:~$ "
+def header_mobile():
+    w, h = 440, 496
+    n = len(TAGLINES)
+    cycle, shown = 3 * n, 100 / n
+    ph = 280
+    pw = round(ph * 526 / 460)
+    px, py = (w - pw) / 2, 46
+    tag_svg = "\n    ".join(
+        f'<text class="t" x="{w / 2}" y="414" style="animation-delay:{i * 3}s">{escape(t)}</text>'
+        for i, t in enumerate(TAGLINES))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(NAME)}: {escape(TAGLINES[0])}. A paper cut-out portrait.">
+{_style(12, cycle, shown, "middle")}
+{_chrome(w, h, 2, px, py, pw, ph, 0.74)}
+    <image href="{_portrait('portrait-sm.png')}" x="{px}" y="{py}" width="{pw}" height="{ph}" mask="url(#pmask)"/>
+    <rect x="0" y="296" width="{w}" height="{h - 296}" fill="url(#scrim)"/>
+  </g>
+  <rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="22" fill="none" stroke="#fff" stroke-opacity=".08"/>
+  <circle class="dot" cx="26" cy="27" r="4" fill="{GREEN}"/>
+  <text x="38" y="31" style="font: 11px {MONO}; fill: #c9d1d9;">{escape(STATUS)}</text>
+  <text x="{w / 2}" y="378" text-anchor="middle" fill="url(#shine)" style="font: 800 36px {SANS}; letter-spacing: -1px;">{escape(NAME)}</text>
+  <g>
+    {tag_svg}
+  </g>
+  <text x="{w / 2}" y="462" text-anchor="middle" style="font: 10px {MONO}; fill: {MUTED}; letter-spacing: 2.5px;">{escape(META)}</text>
+</svg>
+'''
+
+
+def terminal(lines=None, w=1200, cw=12, fs=20, step=34, x0=40, y0=100, bar=44, dotr=7):
+    lines = lines or TERMINAL                # cw = monospace advance at fs (0.6em)
+    prompt = "adi@local:~$ "
     px = x0 + len(prompt) * cw
     type_s, start, gap_out, gap_next, hold = 0.035, 0.3, 0.2, 0.35, 2.4
 
     # timeline: when each command starts typing, finishes, and its output appears
     events, t = [], start
-    for cmd, _ in TERMINAL:
+    for cmd, _ in lines:
         typed = t + len(cmd) * type_s
         out = typed + gap_out
         events.append((t, typed, out))
@@ -129,7 +196,7 @@ def terminal():
                 f'<tspan fill="{CYAN}">~</tspan><tspan fill="{TEXT}">$ </tspan>{show_from(s) if s else ""}</text>')
 
     rows, clips, cur_x, cur_y, cur_t = [], [], [], [], []
-    for i, ((cmd, out), (ts, te, to)) in enumerate(zip(TERMINAL, events)):
+    for i, ((cmd, out), (ts, te, to)) in enumerate(zip(lines, events)):
         y = y0 + 2 * i * step
         p_show = 0 if i == 0 else events[i - 1][2] + gap_next * 0.5
         rows.append(prompt_text(y, p_show))
@@ -149,7 +216,7 @@ def terminal():
         cur_x += [px] + [px + k * cw for k in range(len(cmd) + 1)]
         cur_y += [y] * (len(cmd) + 2)
 
-    y_last = y0 + 2 * len(TERMINAL) * step
+    y_last = y0 + 2 * len(lines) * step
     rows.append(prompt_text(y_last, events[-1][2] + gap_next * 0.5))
     cur_t.append(events[-1][2] + gap_next * 0.5)
     cur_x.append(px)
@@ -165,8 +232,9 @@ def terminal():
               f'values="{";".join(str(v - fs + 2) for v in cur_y)}" keyTimes="{";".join(kt(s) for s in cur_t)}"/>'
               f'</rect></g>')
 
+    dx = [19 + dotr + i * (2 * dotr + 10) for i in range(3)]
     nl = "\n  "
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Terminal: {escape(TERMINAL[0][1])}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Terminal: {escape(lines[0][1])}">
   <style>
     text {{ font: {fs}px {MONO}; white-space: pre; }}
     .blink {{ animation: b 1s step-end infinite; }}
@@ -176,14 +244,18 @@ def terminal():
   {nl.join(clips)}
   </defs>
   <rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{BORDER}"/>
-  <path d="M.5 44V14.5a14 14 0 0 1 14-14h{w - 29}a14 14 0 0 1 14 14V44z" fill="#161b22"/>
-  <line x1="0" y1="44" x2="{w}" y2="44" stroke="{BORDER}"/>
-  <circle cx="26" cy="22" r="7" fill="#ff5f57"/><circle cx="50" cy="22" r="7" fill="#febc2e"/><circle cx="74" cy="22" r="7" fill="#28c840"/>
-  <text x="{w // 2}" y="27" text-anchor="middle" style="font-size: 14px; fill: {MUTED};">adi@local: ~</text>
+  <path d="M.5 {bar}V14.5a14 14 0 0 1 14-14h{w - 29}a14 14 0 0 1 14 14V{bar}z" fill="#161b22"/>
+  <line x1="0" y1="{bar}" x2="{w}" y2="{bar}" stroke="{BORDER}"/>
+  <circle cx="{dx[0]}" cy="{bar / 2}" r="{dotr}" fill="#ff5f57"/><circle cx="{dx[1]}" cy="{bar / 2}" r="{dotr}" fill="#febc2e"/><circle cx="{dx[2]}" cy="{bar / 2}" r="{dotr}" fill="#28c840"/>
+  <text x="{w // 2}" y="{bar / 2 + dotr * 0.72:.0f}" text-anchor="middle" style="font-size: {dotr * 2:.0f}px; fill: {MUTED};">adi@local: ~</text>
   {nl.join(rows)}
   {cursor}
 </svg>
 '''
+
+
+def terminal_mobile():
+    return terminal(TERMINAL_SM, w=440, cw=9, fs=15, step=26, x0=16, y0=76, bar=34, dotr=5)
 
 
 def footer():
@@ -216,6 +288,8 @@ def footer():
 
 
 if __name__ == "__main__":
-    for name, build in [("header.svg", header), ("terminal.svg", terminal), ("footer.svg", footer)]:
+    for name, build in [("header.svg", header), ("header-sm.svg", header_mobile),
+                      ("terminal.svg", terminal),
+                      ("terminal-sm.svg", terminal_mobile), ("footer.svg", footer)]:
         (OUT / name).write_text(build(), encoding="utf-8")
         print("wrote", OUT / name)

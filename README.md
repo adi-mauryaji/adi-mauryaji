@@ -1,18 +1,22 @@
 <div align="center">
 
-<img src="assets/header.svg" width="100%" alt="Aditya Maurya: AI engineer building AI that runs on your machine" />
+<picture>
+  <source media="(max-width: 500px)" srcset="assets/header-sm.svg" />
+  <img src="assets/header.svg" width="100%" alt="Aditya Maurya, a paper cut-out portrait: AI engineer building AI that runs on your machine" />
+</picture>
 
 <br />
 
-<a href="https://github.com/adi-mauryaji/Kestrel"><img src="https://img.shields.io/badge/building-Kestrel-a78bfa?style=flat-square&labelColor=0d1117" alt="Building Kestrel" /></a>
-<img src="https://img.shields.io/badge/focus-local--first%20AI-22d3ee?style=flat-square&labelColor=0d1117" alt="Focus: local-first AI" />
-<img src="https://img.shields.io/badge/speaks-English%20%C2%B7%20Hinglish-4ade80?style=flat-square&labelColor=0d1117" alt="Speaks English and Hinglish" />
+<a href="https://github.com/adi-mauryaji/Kestrel"><img src="https://img.shields.io/badge/building-Kestrel-a78bfa?style=flat-square&labelColor=0d1117" alt="Building Kestrel" /></a> <img src="https://img.shields.io/badge/focus-local--first%20AI-22d3ee?style=flat-square&labelColor=0d1117" alt="Focus: local-first AI" /> <img src="https://img.shields.io/badge/speaks-English%20%C2%B7%20Hinglish-4ade80?style=flat-square&labelColor=0d1117" alt="Speaks English and Hinglish" />
 
 </div>
 
 <br />
 
-<img src="assets/terminal.svg" width="100%" alt="Terminal: whoami, Aditya Maurya, AI engineer who builds AI that runs on your own machine" />
+<picture>
+  <source media="(max-width: 500px)" srcset="assets/terminal-sm.svg" />
+  <img src="assets/terminal.svg" width="100%" alt="Terminal: whoami, Aditya Maurya, AI engineer who builds AI that runs on your own machine" />
+</picture>
 
 ## About
 
