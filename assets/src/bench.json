@@ -1,0 +1,56 @@
+{
+  "generated": "2026-12-03",
+  "query": "mere tasks btao",
+  "tag": "on-device  ·  no network call",
+  "note": "CLINC150, 1 100 timed requests · the cascade is faster AND more accurate than always using the model",
+  "hardware": "CLINC150, 5 500 items  ·  1 100 timed  ·  Ryzen 5 5500U, 14 GB, no GPU  ·  pre-registered, H1 supported",
+  "tiers": [
+    {
+      "name": "keyword rules",
+      "desc": "exact intents, no model",
+      "note": "",
+      "color": "green"
+    },
+    {
+      "name": "sentence encoder",
+      "desc": "trained heads, calibrated",
+      "note": "5.6 ms mean",
+      "color": "cyan"
+    },
+    {
+      "name": "local LLM",
+      "desc": "Gemma 4 E2B, only if unsure",
+      "note": "863 ms when it runs",
+      "color": "violet"
+    }
+  ],
+  "routing": {
+    "share": 83,
+    "left_label": "83% answered before the LLM ever loads",
+    "right_label": "17% reach it",
+    "left_color": "green",
+    "right_color": "violet"
+  },
+  "cells": [
+    {
+      "value": "5.6 ms",
+      "label": "median response",
+      "color": "cyan"
+    },
+    {
+      "value": "83%",
+      "label": "answered without the LLM",
+      "color": "green"
+    },
+    {
+      "value": "+0.048",
+      "label": "accuracy vs LLM-only",
+      "color": "violet"
+    },
+    {
+      "value": "−717 ms",
+      "label": "mean latency vs LLM-only",
+      "color": "green"
+    }
+  ]
+}

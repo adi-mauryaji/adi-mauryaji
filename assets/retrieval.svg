@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Hybrid retrieval: dense, BM25 keyword, entity graph and citation hop searches run concurrently, a weighted reciprocal rank fusion merges them, a cross-encoder reranks the top 40 and lifts recall at 1 from 0.667 to 0.817, and the answer cites its sources.">
+<style>
+    text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
+    .m { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace; }
+    .lbl { letter-spacing: 1.6px; text-transform: uppercase; }
+    .live { animation: lv 2.4s ease-in-out infinite; }
+    @keyframes lv { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+  </style>
+  <defs><filter id="glow2" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect x=".5" y=".5" width="1199" height="419" rx="14" fill="#0d1117" stroke="#30363d"/>
+<text class="m lbl" x="40" y="40" font-size="13" fill="#8b949e">hybrid retrieval</text>
+<circle class="live" cx="846" cy="35" r="4" fill="#4ade80"/>
+<text class="m" x="1160" y="40" font-size="13" fill="#8b949e" text-anchor="end">44 docs  ·  4 024 chunks  ·  ₹0 to run</text>
+<text class="m" x="40" y="80" font-size="16" fill="#8b949e"><tspan fill="#a78bfa">&#187;</tspan> &#8220;which of these papers cite the same prior work?&#8221;</text>
+<path d="M60 231.0H88" stroke="#30363d" stroke-width="2" fill="none"/>
+<circle cx="60" cy="231.0" r="4" fill="#30363d"/>
+<line x1="88" y1="132.0" x2="88" y2="330.0" stroke="#30363d" stroke-width="2"/>
+<line x1="478" y1="132.0" x2="478" y2="330.0" stroke="#30363d" stroke-width="2"/>
+<path d="M478 231.0H510" stroke="#30363d" stroke-width="2" fill="none"/>
+<line x1="88" y1="132.0" x2="120" y2="132.0" stroke="#30363d" stroke-width="2"/>
+<line x1="450" y1="132.0" x2="478" y2="132.0" stroke="#30363d" stroke-width="2"/>
+<rect x="120" y="104" width="330" height="56" rx="10" fill="#11161d" stroke="#30363d"/>
+<rect x="120" y="104" width="330" height="56" rx="10" fill="none" stroke="#22d3ee" stroke-width="1.6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0400;0.0600;0.3400;0.3600;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></rect>
+<rect x="120" y="104" width="4" height="56" rx="2" fill="#22d3ee" opacity=".55"/>
+<text x="138" y="128" font-size="16" font-weight="600" fill="#22d3ee">dense  ·  BGE</text>
+<text class="m" x="434" y="128" font-size="14" fill="#e6edf3" text-anchor="end">42–84 ms</text>
+<text x="138" y="148" font-size="13" fill="#8b949e">Qdrant, 384-dim, local</text>
+<text class="m" x="434" y="148" font-size="13" fill="#8b949e" text-anchor="end">recall@10  0.850</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.03;0.05;0.49;0.50;1" dur="6.0s" repeatCount="indefinite"/><circle r="8" fill="#22d3ee" opacity=".55" filter="url(#glow2)"><animate attributeName="cx" values="88;88;450;478;478;510;510" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/><animate attributeName="cy" values="132.0;132.0;132.0;132.0;231.0;231.0;231.0" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle><circle r="4.5" fill="#e6edf3"><animate attributeName="cx" values="88;88;450;478;478;510;510" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/><animate attributeName="cy" values="132.0;132.0;132.0;132.0;231.0;231.0;231.0" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle></g>
+<line x1="88" y1="198.0" x2="120" y2="198.0" stroke="#30363d" stroke-width="2"/>
+<line x1="450" y1="198.0" x2="478" y2="198.0" stroke="#30363d" stroke-width="2"/>
+<rect x="120" y="170" width="330" height="56" rx="10" fill="#11161d" stroke="#30363d"/>
+<rect x="120" y="170" width="330" height="56" rx="10" fill="none" stroke="#4ade80" stroke-width="1.6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0400;0.0600;0.3400;0.3600;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></rect>
+<rect x="120" y="170" width="4" height="56" rx="2" fill="#4ade80" opacity=".55"/>
+<text x="138" y="194" font-size="16" font-weight="600" fill="#4ade80">BM25 keyword</text>
+<text class="m" x="434" y="194" font-size="14" fill="#e6edf3" text-anchor="end">7–10 ms</text>
+<text x="138" y="214" font-size="13" fill="#8b949e">Qdrant full-text</text>
+<text class="m" x="434" y="214" font-size="13" fill="#8b949e" text-anchor="end">recall@10  0.883</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.03;0.05;0.49;0.50;1" dur="6.0s" repeatCount="indefinite"/><circle r="8" fill="#4ade80" opacity=".55" filter="url(#glow2)"><animate attributeName="cx" values="88;88;450;478;478;510;510" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/><animate attributeName="cy" values="198.0;198.0;198.0;198.0;231.0;231.0;231.0" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle><circle r="4.5" fill="#e6edf3"><animate attributeName="cx" values="88;88;450;478;478;510;510" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/><animate attributeName="cy" values="198.0;198.0;198.0;198.0;231.0;231.0;231.0" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle></g>
+<line x1="88" y1="264.0" x2="120" y2="264.0" stroke="#30363d" stroke-width="2"/>
+<line x1="450" y1="264.0" x2="478" y2="264.0" stroke="#30363d" stroke-width="2"/>
+<rect x="120" y="236" width="330" height="56" rx="10" fill="#11161d" stroke="#30363d"/>
+<rect x="120" y="236" width="330" height="56" rx="10" fill="none" stroke="#a78bfa" stroke-width="1.6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0400;0.0600;0.3400;0.3600;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></rect>
+<rect x="120" y="236" width="4" height="56" rx="2" fill="#a78bfa" opacity=".55"/>
+<text x="138" y="260" font-size="16" font-weight="600" fill="#a78bfa">graph  ·  entities</text>
+<text class="m" x="434" y="260" font-size="14" fill="#e6edf3" text-anchor="end">9.6 ms</text>
+<text x="138" y="280" font-size="13" fill="#8b949e">Neo4j, 17 639 entities</text>
+<text class="m" x="434" y="280" font-size="13" fill="#8b949e" text-anchor="end">recall@10  0.500</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.03;0.05;0.49;0.50;1" dur="6.0s" repeatCount="indefinite"/><circle r="8" fill="#a78bfa" opacity=".55" filter="url(#glow2)"><animate attributeName="cx" values="88;88;450;478;478;510;510" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/><animate attributeName="cy" values="264.0;264.0;264.0;264.0;231.0;231.0;231.0" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle><circle r="4.5" fill="#e6edf3"><animate attributeName="cx" values="88;88;450;478;478;510;510" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/><animate attributeName="cy" values="264.0;264.0;264.0;264.0;231.0;231.0;231.0" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle></g>
+<line x1="88" y1="330.0" x2="120" y2="330.0" stroke="#30363d" stroke-width="2"/>
+<line x1="450" y1="330.0" x2="478" y2="330.0" stroke="#30363d" stroke-width="2"/>
+<rect x="120" y="302" width="330" height="56" rx="10" fill="#11161d" stroke="#30363d"/>
+<rect x="120" y="302" width="330" height="56" rx="10" fill="none" stroke="#fbbf24" stroke-width="1.6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0400;0.0600;0.3400;0.3600;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></rect>
+<rect x="120" y="302" width="4" height="56" rx="2" fill="#fbbf24" opacity=".55"/>
+<text x="138" y="326" font-size="16" font-weight="600" fill="#fbbf24">citation hop</text>
+<text class="m" x="434" y="326" font-size="14" fill="#e6edf3" text-anchor="end">4–12 ms</text>
+<text x="138" y="346" font-size="13" fill="#8b949e">1 596 CITES edges</text>
+<text class="m" x="434" y="346" font-size="13" fill="#8b949e" text-anchor="end">hit@10  0.357</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.03;0.05;0.49;0.50;1" dur="6.0s" repeatCount="indefinite"/><circle r="8" fill="#fbbf24" opacity=".55" filter="url(#glow2)"><animate attributeName="cx" values="88;88;450;478;478;510;510" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/><animate attributeName="cy" values="330.0;330.0;330.0;330.0;231.0;231.0;231.0" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle><circle r="4.5" fill="#e6edf3"><animate attributeName="cx" values="88;88;450;478;478;510;510" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/><animate attributeName="cy" values="330.0;330.0;330.0;330.0;231.0;231.0;231.0" keyTimes="0;0.06;0.34;0.40;0.46;0.50;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle></g>
+<rect x="510" y="203.0" width="150" height="56" rx="10" fill="#11161d" stroke="#30363d"/>
+<rect x="510" y="203.0" width="150" height="56" rx="10" fill="none" stroke="#e6edf3" stroke-width="1.6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4600;0.4800;0.5600;0.5800;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></rect>
+<text x="585" y="227.0" font-size="16" font-weight="600" fill="#e6edf3" text-anchor="middle">rank fusion</text>
+<text class="m" x="585" y="247.0" font-size="13" fill="#8b949e" text-anchor="middle">weighted RRF, k=60</text>
+<line x1="660" y1="231.0" x2="682" y2="231.0" stroke="#30363d" stroke-width="2"/>
+<path d="M678 226.0 L686 231.0 L678 236.0Z" fill="#30363d"/>
+<rect x="690" y="203.0" width="260" height="56" rx="10" fill="#11161d" stroke="#30363d"/>
+<rect x="690" y="203.0" width="260" height="56" rx="10" fill="none" stroke="#22d3ee" stroke-width="1.6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5800;0.6000;0.7400;0.7600;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></rect>
+<text x="820" y="227.0" font-size="16" font-weight="600" fill="#22d3ee" text-anchor="middle">cross-encoder rerank</text>
+<text class="m" x="820" y="247.0" font-size="13" fill="#8b949e" text-anchor="middle">top 40  ·  recall@1 0.667→0.817</text>
+<line x1="950" y1="231.0" x2="972" y2="231.0" stroke="#30363d" stroke-width="2"/>
+<path d="M968 226.0 L976 231.0 L968 236.0Z" fill="#30363d"/>
+<rect x="980" y="203.0" width="180" height="56" rx="10" fill="#11161d" stroke="#30363d"/>
+<rect x="980" y="203.0" width="180" height="56" rx="10" fill="none" stroke="#4ade80" stroke-width="1.6" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7600;0.7800;0.8800;0.9000;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></rect>
+<text x="1070" y="227.0" font-size="16" font-weight="600" fill="#4ade80" text-anchor="middle">cited answer</text>
+<text class="m" x="1070" y="247.0" font-size="13" fill="#8b949e" text-anchor="middle">every marker verified</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.47;0.49;0.88;0.90;1" dur="6.0s" repeatCount="indefinite"/><circle cy="231.0" r="9" fill="#22d3ee" opacity=".5" filter="url(#glow2)"><animate attributeName="cx" values="510;510;660;690;950;980;1160;1160" keyTimes="0;0.48;0.56;0.60;0.74;0.78;0.88;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle><circle cy="231.0" r="5" fill="#e6edf3"><animate attributeName="cx" values="510;510;660;690;950;980;1160;1160" keyTimes="0;0.48;0.56;0.60;0.74;0.78;0.88;1" dur="6.0s" repeatCount="indefinite" calcMode="linear"/></circle></g>
+<text class="m" x="600" y="398" font-size="13" fill="#8b949e" text-anchor="middle">every search runs concurrently; the fusion decides, the reranker re-decides</text>
+</svg>

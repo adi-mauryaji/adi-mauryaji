@@ -1,0 +1,79 @@
+{
+  "generated": "2026-12-13",
+  "query": "which of these papers cite the same prior work?",
+  "scale": "44 docs  ·  4 024 chunks  ·  ₹0 to run",
+  "note": "every search runs concurrently; the fusion decides, the reranker re-decides",
+  "hardware": "44 documents  ·  4 024 chunks  ·  580 tests, 0 skipped  ·  46 ADRs, each with the measurement that settled it",
+  "lanes": [
+    {
+      "name": "dense  ·  BGE",
+      "sub": "Qdrant, 384-dim, local",
+      "lat": "42–84 ms",
+      "metric": "recall@10  0.850",
+      "color": "cyan"
+    },
+    {
+      "name": "BM25 keyword",
+      "sub": "Qdrant full-text",
+      "lat": "7–10 ms",
+      "metric": "recall@10  0.883",
+      "color": "green"
+    },
+    {
+      "name": "graph  ·  entities",
+      "sub": "Neo4j, 17 639 entities",
+      "lat": "9.6 ms",
+      "metric": "recall@10  0.500",
+      "color": "violet"
+    },
+    {
+      "name": "citation hop",
+      "sub": "1 596 CITES edges",
+      "lat": "4–12 ms",
+      "metric": "hit@10  0.357",
+      "color": "amber"
+    }
+  ],
+  "stages": [
+    {
+      "name": "rank fusion",
+      "sub": "weighted RRF, k=60",
+      "w": 150,
+      "color": "text"
+    },
+    {
+      "name": "cross-encoder rerank",
+      "sub": "top 40  ·  recall@1 0.667→0.817",
+      "w": 260,
+      "color": "cyan"
+    },
+    {
+      "name": "cited answer",
+      "sub": "every marker verified",
+      "w": 180,
+      "color": "green"
+    }
+  ],
+  "cells": [
+    {
+      "value": "0.817",
+      "label": "recall@1, 30-question set",
+      "color": "cyan"
+    },
+    {
+      "value": "0.643",
+      "label": "cross-doc hit@10",
+      "color": "violet"
+    },
+    {
+      "value": "1.00",
+      "label": "faithfulness, both sets",
+      "color": "green"
+    },
+    {
+      "value": "₹0",
+      "label": "cost to run",
+      "color": "green"
+    }
+  ]
+}

@@ -17,7 +17,7 @@ TAGLINES = [
     "Rust · Python · Kotlin · TypeScript",
 ]
 TERMINAL = [  # (command, output)
-    ("whoami", "Adi Maurya. AI engineer. I build AI that runs on your own machine."),
+    ("whoami", "Aditya Maurya. AI engineer. I build AI that runs on your own machine."),
     ("cat focus.txt", "on-device LLMs  ·  RAG + knowledge graphs  ·  measured, reproducible ML"),
     ('kestrel "kal ki meeting notes ka summary do"',
      "✓ summary ready  ·  ran fully on-device  ·  0 bytes sent to the cloud"),
@@ -103,7 +103,7 @@ def terminal():
     w, cw, fs, step = 1200, 12, 20, 34       # cw = monospace advance at fs (0.6em)
     x0, y0, prompt = 40, 100, "adi@local:~$ "
     px = x0 + len(prompt) * cw
-    type_s, start, gap_out, gap_next, hold = 0.07, 0.8, 0.35, 0.7, 4.5
+    type_s, start, gap_out, gap_next, hold = 0.035, 0.3, 0.2, 0.35, 2.4
 
     # timeline: when each command starts typing, finishes, and its output appears
     events, t = [], start

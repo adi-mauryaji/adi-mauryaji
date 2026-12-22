@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/header.svg" width="100%" alt="Adi Maurya: AI engineer building AI that runs on your machine" />
+<img src="assets/header.svg" width="100%" alt="Aditya Maurya: AI engineer building AI that runs on your machine" />
 
 <br />
 
@@ -12,51 +12,61 @@
 
 <br />
 
-<img src="assets/terminal.svg" width="100%" alt="Terminal: whoami, Adi Maurya, AI engineer who builds AI that runs on your own machine" />
+<img src="assets/terminal.svg" width="100%" alt="Terminal: whoami, Aditya Maurya, AI engineer who builds AI that runs on your own machine" />
 
 ## About
 
-I build AI systems that run on the hardware you already own: no cloud API, no data leaving the device.
+I build AI systems that run on the hardware you already own, and I measure them instead of asserting them.
 
-- **Now:** building [Kestrel](https://github.com/adi-mauryaji/Kestrel), an on-device assistant for notes and tasks that understands English and Hinglish.
-- **Interested in:** small language models on CPU-only machines, retrieval (vector search + knowledge graphs), and cheap-first inference cascades.
-- **How I work:** measured, not guessed. Pinned models, frozen experiments, and numbers anyone can reproduce.
-- **Also ship:** Android apps in Kotlin and web apps in React + TypeScript.
+- **Now:** [Kestrel](https://github.com/adi-mauryaji/Kestrel) — an on-device assistant for notes and tasks, in English and Hinglish. The language model runs on the laptop too.
+- **Interested in:** small models on CPU-only machines, retrieval that can cite itself, and cheap-first inference cascades.
+- **How I work:** pre-registered experiments, frozen runs, and decisions recorded with the measurement that settled them.
+- **Also ship:** Android apps in Kotlin, web apps in React and TypeScript.
 
-## Featured work
+Every number on this page comes from a committed run in the repository it describes.
+
+## Kestrel · the model is the last resort
+
+<img src="assets/cascade.svg" width="100%" alt="Request cascade: keyword rules, then a sentence encoder, then a local Gemma model only when the cheaper tiers are unsure. On CLINC150, 83 percent of requests were answered before the model loaded." />
+
+<img src="assets/bench.svg" width="100%" alt="Measured: 5.6 ms median response, 83 percent answered without the LLM, plus 0.048 accuracy and minus 717 ms mean latency against always using the model." />
+
+A private assistant for a Linux laptop. Every request walks a cascade — keyword rules, then a small sentence encoder, then **Gemma 4 E2B** only when the cheap tiers are not confident. Nothing leaves the device, the model included.
+
+It began as a pre-registered study of calibrated cascade routing, so the interesting result is not the speed on its own: against always calling the model, the cascade is **both faster and more accurate**.
+
+`Rust` · `llama.cpp` · `Gemma` · `SQLite` · [repository](https://github.com/adi-mauryaji/Kestrel) · [results](https://github.com/adi-mauryaji/Kestrel/blob/main/experiments/RESULTS.md)
+
+## Knowledge-Graph RAG · answers that carry their sources
+
+<img src="assets/retrieval.svg" width="100%" alt="Hybrid retrieval: dense, BM25 keyword, entity graph and citation hop searches run concurrently, a weighted reciprocal rank fusion merges them, a cross-encoder reranks the top 40 and lifts recall at 1 from 0.667 to 0.817, and the answer cites its sources." />
+
+<img src="assets/ragbench.svg" width="100%" alt="Measured: recall at 1 of 0.817 on the 30-question set, cross-document hit at 10 of 0.643, a judged faithfulness of 1.00 on both sets, and zero rupees to run." />
+
+Upload PDFs, ask questions, get answers with citations back to the source. Four searches run at once — dense vectors, BM25, an entity graph and a citation hop — a weighted reciprocal rank fusion merges them, and a cross-encoder makes the final call.
+
+Retrieval and answer quality are scored against two golden sets by a harness that can re-score any recorded run for free. The write-up reports the parts that did not work, too: cross-document retrieval is usable, not solved.
+
+`Python` · `FastAPI` · `Qdrant` · `Neo4j` · `PostgreSQL` · [repository](https://github.com/adi-mauryaji/KNOWLEDGE-GRAPH-RAG-SYSTEM) · [technical tour](https://github.com/adi-mauryaji/KNOWLEDGE-GRAPH-RAG-SYSTEM/blob/main/docs/PRESENTATION.md)
+
+## Also shipped
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### [Kestrel](https://github.com/adi-mauryaji/Kestrel)
-Local-first assistant for your notes and tasks. Each request goes through a cascade: keyword rules, then a sentence encoder, then a local LLM only when the cheaper tiers aren't sure. Most requests are answered in milliseconds, and nothing leaves the machine.
-
-`Rust` `Python` `llama.cpp` `Gemma` `SQLite`
-
-</td>
-<td width="50%" valign="top">
-
-### [Knowledge-Graph RAG](https://github.com/adi-mauryaji/KNOWLEDGE-GRAPH-RAG-SYSTEM)
-Question answering over your own documents. Combines vector similarity search with knowledge-graph traversal to give cited, hallucination-resistant answers.
-
-`Python` `FastAPI` `LlamaIndex` `Qdrant` `Streamlit`
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
 ### [ReviZen](https://github.com/adi-mauryaji/ReviZen)
-An offline study workspace for Android: spaced-repetition reviews, habit tracking, memory palaces, notes, and learning analytics.
 
-`Kotlin` `Android` `Clean Architecture` `MVVM`
+An offline study workspace for Android: spaced-repetition reviews, habit tracking, memory palaces, notes and learning analytics. No account, no server.
+
+`Kotlin` `Clean Architecture` `MVVM`
 
 </td>
 <td width="50%" valign="top">
 
 ### [Stray Animal Rescue](https://github.com/adi-mauryaji/stray-animal-rescue-system)
-Real-time rescue platform that matches reports to nearby responders by geolocation, coordinates the rescue automatically, and sends live notifications.
+
+A rescue platform that matches a report to nearby responders by geolocation, coordinates the rescue and notifies everyone as it moves.
 
 `Python` `Geolocation` `Real-time`
 
@@ -68,11 +78,28 @@ Real-time rescue platform that matches reports to nearby responders by geolocati
 
 | | |
 |:--|:--|
-| **AI / ML** | <img src="https://skillicons.dev/icons?i=python,pytorch,sklearn&theme=dark" height="40" alt="Python, PyTorch, scikit-learn" /> |
-| **Systems** | <img src="https://skillicons.dev/icons?i=rust,linux,bash,sqlite&theme=dark" height="40" alt="Rust, Linux, Bash, SQLite" /> |
-| **Mobile** | <img src="https://skillicons.dev/icons?i=kotlin,androidstudio,gradle&theme=dark" height="40" alt="Kotlin, Android Studio, Gradle" /> |
-| **Web** | <img src="https://skillicons.dev/icons?i=ts,react,vite,fastapi,html,css&theme=dark" height="40" alt="TypeScript, React, Vite, FastAPI, HTML, CSS" /> |
-| **Tools** | <img src="https://skillicons.dev/icons?i=git,github,vscode,vercel&theme=dark" height="40" alt="Git, GitHub, VS Code, Vercel" /> |
+| **Models** | PyTorch · scikit-learn · sentence-transformers · llama.cpp · GLiNER |
+| **Retrieval** | Qdrant · Neo4j · BM25 · reciprocal rank fusion · cross-encoder rerank |
+| **Systems** | Rust · Linux · SQLite · PostgreSQL |
+| **Apps** | Kotlin / Android · React · TypeScript · FastAPI · Streamlit |
+| **Practice** | pytest · pyright · Docker Compose · GitHub Actions |
+
+<details>
+<summary><b>More work</b></summary>
+
+<br />
+
+| Repository | What it is |
+|:--|:--|
+| [vajra](https://github.com/adi-mauryaji/vajra) | Rust |
+| [MeshPort](https://github.com/adi-mauryaji/MeshPort) | Kotlin |
+| [Predictive-Maintenance-Twin](https://github.com/adi-mauryaji/Predictive-Maintenance-Twin) | Python |
+| [NSE-Bhavcopy](https://github.com/adi-mauryaji/NSE-Bhavcopy) | Python |
+| [Machine-Learning-Practice-Vault](https://github.com/adi-mauryaji/Machine-Learning-Practice-Vault) | where I try things on datasets |
+| [Deep-Learning-Practice-Vault](https://github.com/adi-mauryaji/Deep-Learning-Practice-Vault) | the same, for neural networks |
+| [AutoTrust](https://github.com/adi-mauryaji/AutoTrust) | JavaScript |
+
+</details>
 
 ## Contributions
 
