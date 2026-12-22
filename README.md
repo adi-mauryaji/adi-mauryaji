@@ -27,9 +27,15 @@ Every number on this page comes from a committed run in the repository it descri
 
 ## Kestrel · the model is the last resort
 
-<img src="assets/cascade.svg" width="100%" alt="Request cascade: keyword rules, then a sentence encoder, then a local Gemma model only when the cheaper tiers are unsure. On CLINC150, 83 percent of requests were answered before the model loaded." />
+<picture>
+  <source media="(max-width: 500px)" srcset="assets/cascade-sm.svg" />
+  <img src="assets/cascade.svg" width="100%" alt="Request cascade: keyword rules, then a sentence encoder, then a local Gemma model only when the cheaper tiers are unsure. On CLINC150, 83 percent of requests were answered before the model loaded." />
+</picture>
 
-<img src="assets/bench.svg" width="100%" alt="Measured: 5.6 ms median response, 83 percent answered without the LLM, plus 0.048 accuracy and minus 717 ms mean latency against always using the model." />
+<picture>
+  <source media="(max-width: 500px)" srcset="assets/bench-sm.svg" />
+  <img src="assets/bench.svg" width="100%" alt="Measured: 5.6 ms median response, 83 percent answered without the LLM, plus 0.048 accuracy and minus 717 ms mean latency against always using the model." />
+</picture>
 
 A private assistant for a Linux laptop. Every request walks a cascade — keyword rules, then a small sentence encoder, then **Gemma 4 E2B** only when the cheap tiers are not confident. Nothing leaves the device, the model included.
 
@@ -39,9 +45,15 @@ It began as a pre-registered study of calibrated cascade routing, so the interes
 
 ## Knowledge-Graph RAG · answers that carry their sources
 
-<img src="assets/retrieval.svg" width="100%" alt="Hybrid retrieval: dense, BM25 keyword, entity graph and citation hop searches run concurrently, a weighted reciprocal rank fusion merges them, a cross-encoder reranks the top 40 and lifts recall at 1 from 0.667 to 0.817, and the answer cites its sources." />
+<picture>
+  <source media="(max-width: 500px)" srcset="assets/retrieval-sm.svg" />
+  <img src="assets/retrieval.svg" width="100%" alt="Hybrid retrieval: dense, BM25 keyword, entity graph and citation hop searches run concurrently, a weighted reciprocal rank fusion merges them, a cross-encoder reranks the top 40 and lifts recall at 1 from 0.667 to 0.817, and the answer cites its sources." />
+</picture>
 
-<img src="assets/ragbench.svg" width="100%" alt="Measured: recall at 1 of 0.817 on the 30-question set, cross-document hit at 10 of 0.643, a judged faithfulness of 1.00 on both sets, and zero rupees to run." />
+<picture>
+  <source media="(max-width: 500px)" srcset="assets/ragbench-sm.svg" />
+  <img src="assets/ragbench.svg" width="100%" alt="Measured: recall at 1 of 0.817 on the 30-question set, cross-document hit at 10 of 0.643, a judged faithfulness of 1.00 on both sets, and zero rupees to run." />
+</picture>
 
 Upload PDFs, ask questions, get answers with citations back to the source. Four searches run at once — dense vectors, BM25, an entity graph and a citation hop — a weighted reciprocal rank fusion merges them, and a cross-encoder makes the final call.
 

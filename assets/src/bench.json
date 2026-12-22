@@ -29,7 +29,8 @@
     "left_label": "83% answered before the LLM ever loads",
     "right_label": "17% reach it",
     "left_color": "green",
-    "right_color": "violet"
+    "right_color": "violet",
+    "left_label_short": "83% answered before the LLM"
   },
   "cells": [
     {

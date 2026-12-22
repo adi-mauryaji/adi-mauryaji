@@ -9,6 +9,7 @@ motion on top of a composition that is already complete at t=0, so a visitor
 who lands mid-loop never sees a half-drawn panel.
 """
 import json
+import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -302,19 +303,258 @@ def pipeline():
     return "\n".join(p)
 
 
+# ---------------------------------------------------------------- MOBILE
+# A 1200-unit panel squeezed into a 343 px phone column renders its 13 px type
+# at about 4 px. These redraw the same content stacked on a 440-unit canvas,
+# which lands near 0.78x instead, and the README picks them with <picture>.
+MW, PAD = 440, 16
+
+
+def _lines(text, limit=64):
+    """Break a meta line on its own separators so it fits the narrow canvas."""
+    parts = [p for p in re.split(r"\s+·\s+|;\s+", text) if p]
+    out, cur = [], ""
+    for part in parts:
+        cand = part if not cur else cur + "  ·  " + part
+        if len(cand) <= limit or not cur:
+            cur = cand
+        else:
+            out.append(cur)
+            cur = part
+    if cur:
+        out.append(cur)
+    return out
+
+
+def _open(w, h, label):
+    p = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
+         f'role="img" aria-label="{label}">']
+    p.append('<style>')
+    p.append(f'    text {{ font-family: {SANS}; }}')
+    p.append(f'    .m {{ font-family: {MONO}; }}')
+    p.append('    .lbl { letter-spacing: 1.4px; text-transform: uppercase; }')
+    p.append('    .live { animation: lv 2.4s ease-in-out infinite; }')
+    p.append('    @keyframes lv { 0%,100% { opacity: .35 } 50% { opacity: 1 } }')
+    p.append('  </style>')
+    p.append('  <defs><filter id="g" x="-300%" y="-300%" width="700%" height="700%">'
+             '<feGaussianBlur stdDeviation="5"/></filter></defs>')
+    p.append(f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{BORDER}"/>')
+    return p
+
+
+def _pulse(a, b, lo, hi, dur):
+    t = f"0;{a - 0.02:.4f};{a:.4f};{b:.4f};{b + 0.02:.4f};1"
+    v = f"{lo};{lo};{hi};{hi};{lo};{lo}"
+    return (f'<animate attributeName="opacity" values="{v}" keyTimes="{t}" '
+            f'dur="{dur}s" repeatCount="indefinite" calcMode="linear"/>')
+
+
+def _dot(cx, cy, c, r, anim):
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r + 4}" fill="{c}" opacity=".5" filter="url(#g)">{anim}</circle>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{TEXT}">{anim}</circle>')
+
+
+def cascade_mobile():
+    w, dur = MW, 5.0
+    tiers = data["tiers"]
+    ph, gap, top = 72, 26, 74
+    tops = [top + i * (ph + gap) for i in range(3)]
+    bot = tops[-1] + ph
+    bar_lab, bar_y = bot + 34, bot + 46
+    lab_y, note_y = bot + 86, bot + 118
+    notes = _lines(data["note"])
+    h = note_y + 18 * len(notes)
+
+    p = _open(w, h, "Request cascade: keyword rules, then a sentence encoder, then a local Gemma "
+                    "model only when the cheaper tiers are unsure. On CLINC150, 83 percent of "
+                    "requests were answered before the model loaded.")
+    add = p.append
+    add(f'<text class="m lbl" x="{PAD}" y="32" font-size="11" fill="{MUTED}">request cascade</text>')
+    tag = "on-device  \u00b7  no network"
+    add(f'<circle class="live" cx="{w - PAD - len(tag) * 6.6 - 12:.0f}" cy="28" r="3.5" fill="{GREEN}"/>')
+    add(f'<text class="m" x="{w - PAD}" y="32" font-size="11" fill="{MUTED}" text-anchor="end">'
+        f'{escape(tag)}</text>')
+    add(f'<text class="m" x="{PAD}" y="58" font-size="13" fill="{MUTED}">'
+        f'<tspan fill="{VIOLET}">&#187;</tspan> &#8220;{escape(data["query"])}&#8221;</text>')
+
+    rail = PAD + 2
+    add(f'<line x1="{rail}" y1="66" x2="{rail}" y2="{bot}" stroke="{BORDER}" stroke-width="2"/>')
+    windows = [(0.06, 0.26), (0.32, 0.52), (0.58, 0.78)]
+    for i, (t, tier) in enumerate(zip(tops, tiers)):
+        c = HUE[tier["color"]]
+        add(f'<rect x="{PAD}" y="{t}" width="{w - 2 * PAD}" height="{ph}" rx="10" fill="{PANEL}" stroke="{BORDER}"/>')
+        add(f'<rect x="{PAD}" y="{t}" width="{w - 2 * PAD}" height="{ph}" rx="10" fill="none" stroke="{c}" '
+            f'stroke-width="1.5" opacity="0">{_pulse(*windows[i], 0, 1, dur)}</rect>')
+        add(f'<rect x="{PAD}" y="{t}" width="4" height="{ph}" rx="2" fill="{c}" opacity=".7"/>')
+        add(f'<text x="{PAD + 18}" y="{t + 29}" font-size="15" font-weight="600" fill="{c}">'
+            f'{escape(tier["name"])}</text>')
+        add(f'<text x="{PAD + 18}" y="{t + 51}" font-size="12" fill="{MUTED}">{escape(tier["desc"])}</text>')
+        if tier["note"]:
+            add(f'<text class="m" x="{w - PAD - 14}" y="{t + 29}" font-size="12" fill="{TEXT}" '
+                f'text-anchor="end">{escape(tier["note"])}</text>')
+        if i < 2:
+            my = t + ph + gap / 2
+            add(f'<path d="M{rail - 4} {my - 4} L{rail} {my + 3} L{rail + 4} {my - 4}Z" fill="{BORDER}"/>')
+
+    keys = [(0.00, 66), (0.06, tops[0]), (0.26, tops[0] + ph), (0.32, tops[1]),
+            (0.52, tops[1] + ph), (0.58, tops[2]), (0.78, bot), (0.88, bar_y), (1.00, bar_y)]
+    anim = (f'<animate attributeName="cy" values="{";".join(str(v) for _, v in keys)}" '
+            f'keyTimes="{";".join(f"{k:.4f}" for k, _ in keys)}" dur="{dur}s" '
+            f'repeatCount="indefinite" calcMode="linear"/>')
+    add(f'<g opacity="0"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.04;0.86;0.92;1" '
+        f'dur="{dur}s" repeatCount="indefinite"/>{_dot(rail, 66, CYAN, 4.5, anim)}</g>')
+
+    r = data["routing"]
+    bw = w - 2 * PAD
+    cut = bw * r["share"] / 100
+    lc, rc = HUE[r["left_color"]], HUE[r["right_color"]]
+    add(f'<text class="m lbl" x="{PAD}" y="{bar_lab}" font-size="10" fill="{MUTED}">where requests end</text>')
+    add(f'<rect x="{PAD}" y="{bar_y}" width="{bw}" height="14" rx="7" fill="{TRACK}"/>')
+    add(f'<path d="M{PAD + 7} {bar_y}h{cut - 7}v14h{-(cut - 7)}a7 7 0 0 1 0-14z" fill="{lc}"/>')
+    add(f'<path d="M{PAD + cut + 2} {bar_y}h{bw - cut - 9}a7 7 0 0 1 0 14h{-(bw - cut - 9)}z" fill="{rc}"/>')
+    add(f'<text class="m" x="{PAD}" y="{lab_y}" font-size="12" fill="{lc}">'
+        f'{escape(r["left_label_short"])}</text>')
+    add(f'<text class="m" x="{w - PAD}" y="{lab_y}" font-size="12" fill="{rc}" text-anchor="end">'
+        f'{escape(r["right_label"])}</text>')
+    for i, line in enumerate(notes):
+        add(f'<text class="m" x="{w / 2}" y="{note_y + 18 * i}" font-size="10" fill="{MUTED}" '
+            f'text-anchor="middle">{escape(line)}</text>')
+    add('</svg>')
+    return "\n".join(p)
+
+
+def pipeline_mobile():
+    w, dur = MW, 6.0
+    lanes, stages = rag["lanes"], rag["stages"]
+    lh, lgap, ltop = 64, 14, 76
+    ltops = [ltop + i * (lh + lgap) for i in range(len(lanes))]
+    lbot = ltops[-1] + lh
+    merge = lbot + 18
+    sh, sgap, stop = 58, 16, merge + 24
+    stops = [stop + i * (sh + sgap) for i in range(len(stages))]
+    notes = _lines(rag["note"])
+    note_y = stops[-1] + sh + 30
+    h = note_y + 18 * len(notes)
+
+    p = _open(w, h, "Hybrid retrieval: dense, BM25 keyword, entity graph and citation hop searches "
+                    "run concurrently, a weighted reciprocal rank fusion merges them, a cross-encoder "
+                    "reranks the top 40 and lifts recall at 1 from 0.667 to 0.817, and the answer "
+                    "cites its sources.")
+    add = p.append
+    add(f'<text class="m lbl" x="{PAD}" y="32" font-size="11" fill="{MUTED}">hybrid retrieval</text>')
+    tag = "4 searches, at once"
+    add(f'<circle class="live" cx="{w - PAD - len(tag) * 6.6 - 12:.0f}" cy="28" r="3.5" fill="{GREEN}"/>')
+    add(f'<text class="m" x="{w - PAD}" y="32" font-size="11" fill="{MUTED}" text-anchor="end">'
+        f'{escape(tag)}</text>')
+    add(f'<text class="m" x="{PAD}" y="58" font-size="12" fill="{MUTED}">'
+        f'<tspan fill="{VIOLET}">&#187;</tspan> &#8220;{escape(rag["query"])}&#8221;</text>')
+
+    # all four light up together: the concurrency is the point
+    for t, ln in zip(ltops, lanes):
+        c = HUE[ln["color"]]
+        add(f'<rect x="{PAD}" y="{t}" width="{w - 2 * PAD}" height="{lh}" rx="10" fill="{PANEL}" stroke="{BORDER}"/>')
+        add(f'<rect x="{PAD}" y="{t}" width="{w - 2 * PAD}" height="{lh}" rx="10" fill="none" stroke="{c}" '
+            f'stroke-width="1.5" opacity="0">{_pulse(0.06, 0.30, 0, 1, dur)}</rect>')
+        add(f'<rect x="{PAD}" y="{t}" width="4" height="{lh}" rx="2" fill="{c}" opacity=".7"/>')
+        add(f'<text x="{PAD + 18}" y="{t + 26}" font-size="14" font-weight="600" fill="{c}">'
+            f'{escape(ln["name"])}</text>')
+        add(f'<text class="m" x="{w - PAD - 14}" y="{t + 26}" font-size="12" fill="{TEXT}" '
+            f'text-anchor="end">{escape(ln["lat"])}</text>')
+        add(f'<text x="{PAD + 18}" y="{t + 48}" font-size="11.5" fill="{MUTED}">{escape(ln["sub"])}</text>')
+        add(f'<text class="m" x="{w - PAD - 14}" y="{t + 48}" font-size="11.5" fill="{MUTED}" '
+            f'text-anchor="end">{escape(ln["metric"])}</text>')
+        anim = (f'<animate attributeName="cx" values="{PAD + 26};{PAD + 26};{w - PAD - 26};{w - PAD - 26}" '
+                f'keyTimes="0;0.06;0.30;1" dur="{dur}s" repeatCount="indefinite" calcMode="linear"/>')
+        add(f'<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" '
+            f'keyTimes="0;0.04;0.07;0.29;0.31;1" dur="{dur}s" repeatCount="indefinite"/>'
+            f'{_dot(PAD + 26, t + lh / 2, c, 4, anim)}</g>')
+
+    cx = w / 2
+    add(f'<line x1="{PAD + 40}" y1="{merge}" x2="{w - PAD - 40}" y2="{merge}" stroke="{BORDER}" stroke-width="2"/>')
+    add(f'<path d="M{cx - 6} {merge} L{cx + 6} {merge} L{cx} {merge + 10}Z" fill="{BORDER}"/>')
+
+    windows = [(0.40, 0.52), (0.58, 0.70), (0.76, 0.88)]
+    for i, (t, st) in enumerate(zip(stops, stages)):
+        c = HUE[st["color"]]
+        add(f'<rect x="{PAD}" y="{t}" width="{w - 2 * PAD}" height="{sh}" rx="10" fill="{PANEL}" stroke="{BORDER}"/>')
+        add(f'<rect x="{PAD}" y="{t}" width="{w - 2 * PAD}" height="{sh}" rx="10" fill="none" stroke="{c}" '
+            f'stroke-width="1.5" opacity="0">{_pulse(*windows[i], 0, 1, dur)}</rect>')
+        add(f'<text x="{cx}" y="{t + 25}" font-size="15" font-weight="600" fill="{c}" '
+            f'text-anchor="middle">{escape(st["name"])}</text>')
+        add(f'<text class="m" x="{cx}" y="{t + 45}" font-size="12" fill="{MUTED}" '
+            f'text-anchor="middle">{escape(st["sub"])}</text>')
+        if i < len(stages) - 1:
+            my = t + sh + sgap / 2
+            add(f'<path d="M{cx - 5} {my - 4} L{cx + 5} {my - 4} L{cx} {my + 4}Z" fill="{BORDER}"/>')
+
+    keys = [(0.00, merge), (0.34, merge), (0.40, stops[0]), (0.52, stops[0] + sh),
+            (0.58, stops[1]), (0.70, stops[1] + sh), (0.76, stops[2]), (0.88, stops[2] + sh),
+            (1.00, stops[2] + sh)]
+    anim = (f'<animate attributeName="cy" values="{";".join(str(v) for _, v in keys)}" '
+            f'keyTimes="{";".join(f"{k:.4f}" for k, _ in keys)}" dur="{dur}s" '
+            f'repeatCount="indefinite" calcMode="linear"/>')
+    add(f'<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" '
+        f'keyTimes="0;0.33;0.36;0.88;0.92;1" dur="{dur}s" repeatCount="indefinite"/>'
+        f'{_dot(cx, merge, CYAN, 5, anim)}</g>')
+
+    for i, line in enumerate(notes):
+        add(f'<text class="m" x="{cx}" y="{note_y + 18 * i}" font-size="10" fill="{MUTED}" '
+            f'text-anchor="middle">{escape(line)}</text>')
+    add('</svg>')
+    return "\n".join(p)
+
+
+def strip_mobile(d, tagline):
+    """Four numbers as a 2 x 2 grid instead of one wide row."""
+    w = MW
+    cells = d["cells"]
+    foot = _lines(d["hardware"])
+    rows = [(86, 110), (164, 188)]
+    h = 196 + 6 + 18 * len(foot) + 14
+    half = w / 2
+
+    p = _open(w, h, "Measured: " + ", ".join(f'{c["value"]} {c["label"]}' for c in cells) + ".")
+    add = p.append
+    add(f'<circle class="live" cx="{PAD + 6}" cy="28" r="3.5" fill="{GREEN}"/>')
+    add(f'<text class="m lbl" x="{PAD + 18}" y="32" font-size="10" fill="{MUTED}">{escape(tagline)}</text>')
+    add(f'<text class="m" x="{w - PAD}" y="32" font-size="10" fill="{MUTED}" text-anchor="end">'
+        f'measured {escape(d["generated"])}</text>')
+    add(f'<line x1="{half}" y1="52" x2="{half}" y2="196" stroke="{BORDER}"/>')
+    add(f'<line x1="{PAD}" y1="124" x2="{w - PAD}" y2="124" stroke="{BORDER}"/>')
+    for i, c in enumerate(cells):
+        cx = half / 2 + (i % 2) * half
+        vy, ly = rows[i // 2]
+        add(f'<text class="m" x="{cx}" y="{vy}" font-size="31" font-weight="700" fill="{HUE[c["color"]]}" '
+            f'text-anchor="middle">{escape(c["value"])}</text>')
+        add(f'<text x="{cx}" y="{ly}" font-size="12" fill="{MUTED}" text-anchor="middle">'
+            f'{escape(c["label"])}</text>')
+    for i, line in enumerate(foot):
+        add(f'<text class="m" x="{half}" y="{218 + 18 * i}" font-size="10" fill="{MUTED}" '
+            f'text-anchor="middle">{escape(line)}</text>')
+    add('</svg>')
+    return "\n".join(p)
+
+
 BUILD = (("cascade.svg", cascade),
          ("bench.svg", lambda: strip(data)),
          ("retrieval.svg", pipeline),
-         ("ragbench.svg", lambda: strip(rag, "measured, not asserted")))
+         ("ragbench.svg", lambda: strip(rag, "measured, not asserted")),
+         ("cascade-sm.svg", cascade_mobile),
+         ("bench-sm.svg", lambda: strip_mobile(data, "measured, not guessed")),
+         ("retrieval-sm.svg", pipeline_mobile),
+         ("ragbench-sm.svg", lambda: strip_mobile(rag, "measured, not asserted")))
 
 for name, fn in BUILD:
     svg = fn()
     (OUT / name).write_text(svg, encoding="utf-8")
-    print(f"wrote {OUT / name}  ({len(svg)} bytes)")
+    print(f"wrote {name}  ({len(svg)} bytes)")
 
-shots = "".join(f'<img src="{n}" width="828"><br><br>' for n, _ in BUILD)
+wide = "".join(f'<img src="{n}" width="828"><br><br>' for n, _ in BUILD if "-sm" not in n)
+narrow = "".join(f'<img src="{n}" width="343"><br><br>' for n, _ in BUILD if "-sm" in n)
 (OUT / "preview.html").write_text(
-    '<!doctype html><meta charset="utf-8"><title>prototype</title>'
-    f'<body style="margin:0;background:{BG};padding:28px;font-family:{SANS}">'
-    f'<div style="max-width:828px;margin:auto">{shots}</div></body>', encoding="utf-8")
-print(f"wrote {OUT / 'preview.html'}  — open it in a browser to see the motion")
+    '<!doctype html><meta charset="utf-8"><title>panels</title>'
+    f'<body style="margin:0;background:{BG};padding:24px;font-family:{SANS};display:flex;gap:40px;'
+    'align-items:flex-start">'
+    f'<div style="width:828px">{wide}</div><div style="width:343px">{narrow}</div></body>',
+    encoding="utf-8")
+print("wrote preview.html  — desktop and phone side by side")
